@@ -353,6 +353,15 @@ export async function handle(request, env = {}, options = {}) {
   }
 
   const headers = filterRequestHeaders(request.headers);
+  if (host === 'boomlings.com' || host === 'www.boomlings.com') {
+    // Look like the real Geometry Dash client: it sends no User-Agent and none
+    // of the browser's extra headers. boomlings.com rejects browser-looking
+    // requests, and a browser cannot remove its own User-Agent.
+    for (const key of [...headers.keys()]) {
+      if (key !== 'content-type' && key !== 'accept') headers.delete(key);
+    }
+    if (!headers.has('accept')) headers.set('accept', '*/*');
+  }
   const init = { method, headers, redirect: 'manual' };
 
   if (method !== 'GET' && method !== 'HEAD' && request.body) {
